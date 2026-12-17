@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ethan - Portfolio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -78,7 +78,60 @@
 
 <div id="stage"><div id="helix"></div></div>
 <div id="list"><ul id="ul"></ul></div>
-<div id="hud"><span id="hint" class="mono">Glisse · scrolle · clique une carte</span><span class="big" id="cur"></span></div>
+<div id="hud"><span id="hint" class="mono">Glisse · scrolle · clique une carte</span><span class="big" id="cur"></span><button id="toReals" class="mono" type="button">↓ Voir mes réalisations</button></div>
+
+<section id="realisations" aria-label="Mes réalisations">
+  <div class="reals-inner">
+    <div class="reals-top">
+      <span class="mono" style="color:var(--acc)">Portfolio - Sélection</span>
+      <button id="backProjects" class="mono reals-back" type="button">↑ Retour aux projets</button>
+    </div>
+    <h2 class="reals-title">Mes <em>réalisations</em></h2>
+    <p class="reals-lead">Un accès direct à mes créations visuelles, vidéos et sites web pour découvrir mon travail en un coup d'œil.</p>
+
+    <div class="reals-group">
+      <h3 class="detail-section-title mono">01 - Création de contenu</h3>
+      <div class="reals-grid">
+        <figure class="media-item">
+          <img src="image_89df5f.jpg" alt="La 4L avec le drapeau français au coucher du soleil">
+          <figcaption class="mono">Photo · Le bivouac du 4L Trophy (4L Explorer)</figcaption>
+        </figure>
+        <figure class="media-item">
+          <video src="video_1.mp4" controls playsinline preload="metadata"></video>
+          <figcaption class="mono">Vidéo 1 · 4L Explorer</figcaption>
+        </figure>
+        <figure class="media-item">
+          <video src="video_2.mp4" controls playsinline preload="metadata"></video>
+          <figcaption class="mono">Vidéo 2 · 4L Explorer</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="reals-group">
+      <h3 class="detail-section-title mono">02 - Sites internet</h3>
+      <div class="reals-grid reals-grid-sites">
+        <div class="detail-card site-card">
+          <div class="site-card-head">
+            <div>
+              <h4 class="site-card-title">COZYWORK</h4>
+              <p class="detail-meta mono" style="margin:4px 0 0">E-commerce B2B · HTML / CSS / JS · 2026</p>
+            </div>
+            <a class="site-preview-open mono" href="https://ethan-fd.github.io/Cozywork/" target="_blank" rel="noopener">Ouvrir ↗</a>
+          </div>
+          <p class="site-card-desc">Plateforme B2B de box bien-être et cohésion d'équipe en entreprise, avec stratégie SEO / SEA / AEO / GEO, JSON-LD et conformité RGPD.</p>
+          <div class="site-preview">
+            <div class="site-preview-bar">
+              <div class="site-preview-dots"><i></i><i></i><i></i></div>
+              <span class="mono" style="font-size:10px;color:var(--mut)">ethan-fd.github.io/Cozywork</span>
+            </div>
+            <iframe src="https://ethan-fd.github.io/Cozywork/" title="Prévisualisation du site COZYWORK" loading="lazy"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <div id="panel"><div class="box" id="box"></div></div>
 
 <script src="script.js"></script>

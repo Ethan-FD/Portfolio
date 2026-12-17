@@ -276,7 +276,7 @@ const SFX={
   enter:()=>[392,523,659,784].forEach((f,i)=>tone(f,.28,'sine',.045,1,i*.09))
 };
 
-const helix=$('helix'),stage=$('stage');
+const helix=$('helix'),stage=$('stage'),reals=$('realisations');
 const cards=P.map((p,i)=>{
   const c=document.createElement('div');c.className='card';c.style.setProperty('--h',(i*52+18)%360);
   
@@ -318,25 +318,54 @@ function frame(t){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-// retour au profil depuis le projet 1 : molette vers le haut, glissement vers le bas ou flèche haut
+
+// Navigation au scroll :
+// - Projet 1 + scroll vers le haut -> retour au profil
+// - Dernier projet + scroll vers le bas -> ouverture des réalisations
+// - Réalisations (en haut) + scroll vers le haut -> retour aux projets
 let lastNav=0,lastWheel=0,sx=0,sy=0;
-const idx0=()=>((Math.round(target)%n)+n)%n===0;
+const curIdx=()=>((Math.round(target)%n)+n)%n;
+const idx0=()=>curIdx()===0;
+const idxLast=()=>curIdx()===n-1;
+
 stage.addEventListener('pointerdown',e=>{drag=true;moved=0;lastX=e.clientX;lastT=performance.now();vel=0;sx=e.clientX;sy=e.clientY});
-addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.movementY||0;moved+=Math.abs(dx);
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX;moved+=Math.abs(dx);
   const d=(dx*.012);target-=d;vel=d/Math.max(1,performance.now()-lastT)*16;lastX=e.clientX;lastT=performance.now();idle=0});
 addEventListener('pointerup',e=>{if(!drag)return;drag=false;
   const ddx=e.clientX-sx,ddy=e.clientY-sy;
   if(idx0()&&ddy>90&&Math.abs(ddy)>Math.abs(ddx)*1.6){target=Math.round(target);idle=0;moved=0;SFX.click();showProfile();return}
+  if(idxLast()&&ddy<-90&&Math.abs(ddy)>Math.abs(ddx)*1.6){target=Math.round(target);idle=0;moved=0;SFX.click();showReals();return}
   target=Math.round(target-vel*10);idle=0;setTimeout(()=>moved=0,0)});
+
 stage.addEventListener('wheel',e=>{e.preventDefault();
   const now=performance.now(),fresh=now-lastWheel>150;lastWheel=now;
-  if(e.deltaY<-2&&idx0()){if(fresh&&now-lastNav>300){SFX.click();showProfile()}return} // sur le projet 1 : on remonte au profil
+  if(e.deltaY<-2&&idx0()){
+    if(fresh&&now-lastNav>300){SFX.click();showProfile()}
+    return;
+  }
+  if(e.deltaY>2&&idxLast()){
+    if(fresh&&now-lastNav>300){SFX.click();showReals()}
+    return;
+  }
   lastNav=now;target+=Math.sign(e.deltaY)*Math.min(1,Math.abs(e.deltaY)/120)*.35;idle=0},{passive:false});
-addEventListener('keydown',e=>{const onProfile=!$('profile').classList.contains('gone');if(!onProfile&&e.key==='ArrowUp'&&idx0()&&!$('list').classList.contains('on')){SFX.click();showProfile();return}if(onProfile&&(e.key==='ArrowDown'||e.key==='PageDown')){view(false);return}
-  if(!onProfile&&(e.key==='ArrowRight'||e.key==='ArrowDown'))target=Math.round(target)+1;if(!onProfile&&(e.key==='ArrowLeft'||e.key==='ArrowUp'))target=Math.round(target)-1;if(e.key==='Escape'){closeMenu();closePanel()}});
+
+addEventListener('keydown',e=>{
+  const onProfile=!$('profile').classList.contains('gone');
+  const onReals=reals.classList.contains('on');
+  if(onReals){
+    if(e.key==='Escape'||(e.key==='ArrowUp'&&reals.scrollTop<=2)){SFX.click();hideReals();return}
+    return;
+  }
+  if(!onProfile&&e.key==='ArrowUp'&&idx0()&&!$('list').classList.contains('on')){SFX.click();showProfile();return}
+  if(!onProfile&&e.key==='ArrowDown'&&idxLast()&&!$('list').classList.contains('on')){SFX.click();showReals();return}
+  if(onProfile&&(e.key==='ArrowDown'||e.key==='PageDown')){view(false);return}
+  if(!onProfile&&(e.key==='ArrowRight'||e.key==='ArrowDown'))target=Math.round(target)+1;
+  if(!onProfile&&(e.key==='ArrowLeft'||e.key==='ArrowUp'))target=Math.round(target)-1;
+  if(e.key==='Escape'){closeMenu();closePanel()}
+});
 
 // vues
-function view(l){hideProfile();$('list').classList.toggle('on',l);stage.style.display=l?'none':'flex';$('hud').style.display=l?'none':'block';$('vL').classList.toggle('on',l);$('vS').classList.toggle('on',!l)}
+function view(l){hideReals();hideProfile();$('list').classList.toggle('on',l);stage.style.display=l?'none':'flex';$('hud').style.display=l?'none':'block';$('vL').classList.toggle('on',l);$('vS').classList.toggle('on',!l)}
 
 // panneau plein écran
 function openPanel(h){SFX.open();$('box').innerHTML='<div class="box-inner"><button class="close mono" onclick="closePanel()">Fermer ✕</button>'+h+'</div>';$('box').scrollTop=0;$('panel').classList.add('on')}
@@ -487,9 +516,7 @@ $('menu').addEventListener('click',e=>{
 });
 
 // profil d'accueil : affiché avant la spirale
-const TOOLS=['HTML','CSS','JavaScript','Supabase','GitHub Pages','Extensions Chrome','SaaS','UI Design'];
-// bandeau infini : on répète la liste assez de fois pour remplir l'écran, puis on décale d'exactement une liste
-// vitesse en px par seconde : MARQUEE_SPEED
+const TOOLS=['Marketing Digital','Communication','Création de contenu','Community Management','Stratégie éditoriale','SEO / SEA / GEO','Montage vidéo','Canva','Photoshop','CapCut','Premiere Pro','E-commerce'];
 const MARQUEE_SPEED=55;
 function buildMarquee(){
   const tr=$('track'),one=TOOLS.map(t=>`<span class="tool mono">${t}</span>`).join('');
@@ -505,7 +532,7 @@ let mqT;addEventListener('resize',()=>{clearTimeout(mqT);mqT=setTimeout(buildMar
 $('statProjects').dataset.count=P.length;
 const prof=$('profile');
 function hideProfile(){prof.classList.add('gone')}
-function showProfile(){closeMenu(true);closePanel();prof.scrollTop=0;prof.classList.remove('gone');$('vS').classList.remove('on');$('vL').classList.remove('on')}
+function showProfile(){hideReals();closeMenu(true);closePanel();prof.scrollTop=0;prof.classList.remove('gone');$('vS').classList.remove('on');$('vL').classList.remove('on')}
 $('logo').onclick=()=>{SFX.click();showProfile()};
 $('pfNext').onclick=()=>view(false);
 const atEnd=()=>prof.scrollTop+prof.clientHeight>=prof.scrollHeight-2;
@@ -519,3 +546,22 @@ function countUp(){
     (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/900));el.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)})(performance.now());
   });
 }
+
+// Section Réalisations (sous les projets)
+function showReals(){closeMenu(true);closePanel();hideProfile();reals.scrollTop=0;reals.classList.add('on')}
+function hideReals(){reals.classList.remove('on')}
+if($('toReals')) $('toReals').addEventListener('click',()=>{SFX.click();showReals()});
+if($('backProjects')) $('backProjects').addEventListener('click',()=>{SFX.click();hideReals()});
+
+// Scroll vers le haut en haut de Réalisations -> retour aux projets
+reals.addEventListener('wheel',e=>{
+  if(e.deltaY<-2&&reals.scrollTop<=2){
+    const now=performance.now();
+    if(now-lastNav>300){lastNav=now;SFX.click();hideReals()}
+  }
+},{passive:true});
+let rty=0;
+reals.addEventListener('touchstart',e=>{rty=e.touches[0].clientY},{passive:true});
+reals.addEventListener('touchend',e=>{
+  if(e.changedTouches[0].clientY-rty>70&&reals.scrollTop<=2){SFX.click();hideReals()}
+},{passive:true});
