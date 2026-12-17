@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ethan - Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loader">
+  <span class="mono" style="color:var(--mut)">Portfolio d'Ethan</span>
+  <div class="ld-stack">
+    <div id="ld1" class="ld-step">
+      <div id="pct">000</div>
+      <div id="bar"><i id="barfill"></i></div>
+    </div>
+    <div id="ld2" class="ld-step">
+      <h1>Bienvenue sur <em>mon Portfolio</em></h1>
+      <button id="enter" class="mono">Entrer</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <button class="logo" id="logo" type="button" title="Retour au profil">Ethan<b>.</b>Froment--Deudon</button>
+  <nav class="mono">
+    <button id="vS" type="button">Projets</button>
+    <button id="vL" type="button">Liste</button>
+    <button id="vA" type="button">À propos</button>
+    <button id="vC" type="button" style="background:#fff;color:#000;padding:6px 14px;border-radius:999px;font-weight:500;">Contact</button>
+  </nav>
+  <button id="burger" class="mono" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu">
+    <span class="bt">Menu</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16"/><path d="M4 16h16"/></svg>
+  </button>
+</header>
+
+<div id="scrim"></div>
+<aside id="menu" aria-label="Menu principal">
+  <div class="mtop">
+    <span class="mono" style="color:var(--mut)">Menu</span>
+    <button id="mclose" class="mono" type="button" aria-label="Fermer le menu">Fermer ✕</button>
+  </div>
+  <ul>
+    <li><button data-go="projets"><span class="mono">01</span>Projets</button></li>
+    <li><button data-go="liste"><span class="mono">02</span>Liste</button></li>
+    <li><button data-go="about"><span class="mono">03</span>À propos</button></li>
+    <li><button data-go="contact"><span class="mono">04</span>Contact</button></li>
+  </ul>
+</aside>
+
+<section id="profile" aria-label="Profil">
+  <div class="pf-grid">
+    <div class="pf-photo pf-in" style="--d:.1">
+      <div class="ring"></div>
+      <div class="avatar">
+        <img src="photo de profil.jpg" alt="Portrait d'Ethan">
+      </div>
+    </div>
+    <div class="pf-text">
+      <p class="pf-kick pf-in" style="--d:.2">Portfolio - Marketing Digital &amp; Communication</p>
+      <h1 class="pf-name pf-in" style="--d:.3">Ethan <em>Froment--Deudon</em></h1>
+      <p class="pf-bio pf-in" style="--d:.45">Étudiant en BUT Techniques de Commercialisation, passionné par le marketing digital et la communication. J'accompagne des projets en stratégie de contenu, réseaux sociaux et développement de visibilité.</p>
+      <div class="pf-in" style="--d:.6"><a class="pf-cv" href="CV Ethan Froment--Deudon.pdf" target="_blank" rel="noopener">↓ Voir / Télécharger mon CV</a></div>
+      <div class="pf-stats pf-in" style="--d:.75">
+        <div><b id="statProjects" data-count="0">0</b><span class="mono">Projets</span></div>
+        <div><b>BUT TC</b><span class="mono">Formation</span></div>
+        <div><b>Marketing Digital</b><span class="mono">Spécialité</span></div>
+      </div>
+    </div>
+  </div>
+  <button id="pfNext" class="pf-next mono pf-in" style="--d:.95" type="button">Voir mes projets <i>↓</i></button>
+  <div class="pf-marquee"><div class="track" id="track"></div></div>
+</section>
+
+<div id="stage"><div id="helix"></div></div>
+<div id="list"><ul id="ul"></ul></div>
+<div id="hud"><span id="hint" class="mono">Glisse · scrolle · clique une carte</span><span class="big" id="cur"></span></div>
+<div id="panel"><div class="box" id="box"></div></div>
+
+<script src="script.js"></script>
+</body>
+</html>
