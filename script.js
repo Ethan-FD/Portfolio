@@ -110,7 +110,7 @@ const P=[
       <div class="site-preview">
         <div class="site-preview-bar">
           <div class="site-preview-dots"><i></i><i></i><i></i></div>
-          <a class="site-preview-open mono" href="https://ethan-fd.github.io/Cozywork/" target="_blank" rel="noopener">Ouvrir ↗</a>
+          <a class="site-preview-open mono" href="https://ethan-fd.github.io/Cozywork/" target="_blank" rel="noopener">Ouvrir</a>
         </div>
         <iframe src="https://ethan-fd.github.io/Cozywork/" title="Prévisualisation interactive du site COZYWORK" loading="lazy"></iframe>
       </div>
@@ -565,3 +565,49 @@ reals.addEventListener('touchstart',e=>{rty=e.touches[0].clientY},{passive:true}
 reals.addEventListener('touchend',e=>{
   if(e.changedTouches[0].clientY-rty>70&&reals.scrollTop<=2){SFX.click();hideReals()}
 },{passive:true});
+
+// ===== Page Réalisations : apparition au défilement, filtres, vidéos, photo en grand =====
+(function(){
+  const R=$('realisations');if(!R)return;
+  R.classList.add('rv-ready');
+  const rv=[...R.querySelectorAll('.rv')];
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root:R,threshold:.1});
+  rv.forEach((el,i)=>{el.style.setProperty('--rd',(i%4)*80+'ms');io.observe(el)});
+  // l'animation se rejoue à chaque ouverture de la page
+  new MutationObserver(()=>{if(R.classList.contains('on')){rv.forEach(el=>{el.classList.remove('in');io.observe(el)})}}).observe(R,{attributes:true,attributeFilter:['class']});
+
+  // compteurs
+  const cC=R.querySelectorAll('.reals-group[data-g="content"] .tile').length,cS=R.querySelectorAll('.reals-group[data-g="sites"] .site-feature').length;
+  const pad=x=>String(x).padStart(2,'0');
+  $('cContent').textContent=pad(cC);$('cSites').textContent=pad(cS);
+  $('cAll').textContent=pad(cC+cS);$('cContentF').textContent=pad(cC);$('cSitesF').textContent=pad(cS);
+
+  // filtres
+  R.querySelectorAll('.rf').forEach(b=>b.addEventListener('click',()=>{
+    SFX.click();
+    R.querySelectorAll('.rf').forEach(x=>x.classList.toggle('on',x===b));
+    const f=b.dataset.f;
+    R.querySelectorAll('.reals-group').forEach(g=>{g.hidden=f!=='all'&&g.dataset.g!==f});
+    requestAnimationFrame(()=>R.querySelectorAll('.reals-group:not([hidden]) .rv').forEach(el=>el.classList.add('in')));
+  }));
+
+  // vidéos : bouton lecture, les commandes apparaissent au premier clic, une seule vidéo à la fois
+  const vids=[...R.querySelectorAll('.tile-video video')];
+  R.querySelectorAll('.tile-video').forEach(t=>{
+    const v=t.querySelector('video'),b=t.querySelector('.tile-play');
+    b.addEventListener('click',()=>{SFX.click();t.classList.add('started');v.controls=true;v.play()});
+    v.addEventListener('play',()=>{t.classList.add('playing');vids.forEach(o=>{if(o!==v)o.pause()})});
+    v.addEventListener('pause',()=>t.classList.remove('playing'));
+    v.addEventListener('ended',()=>t.classList.remove('playing'));
+  });
+
+  // photo en grand
+  const lb=$('lightbox'),lbi=lb.querySelector('img');
+  R.querySelectorAll('.tile-photo img').forEach(img=>img.addEventListener('click',()=>{lbi.src=img.currentSrc||img.src;lbi.alt=img.alt;lb.classList.add('on');SFX.open()}));
+  lb.addEventListener('click',()=>lb.classList.remove('on'));
+  // Échap ferme d'abord la photo, sans quitter la page Réalisations
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('on')){e.stopImmediatePropagation();lb.classList.remove('on')}},true);
+
+  // bouton de contact en bas de page
+  $('realsContact').addEventListener('click',()=>showContact());
+})();

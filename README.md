@@ -19,3 +19,5 @@ Double-cliquer sur `index.html` fonctionne aussi. Une connexion internet est né
 - Navbar : Projets / Liste au centre, bouton Menu à droite (menu latéral dans `index.html`, balise `<aside id="menu">`)
 - Mentions légales : fonction `showLegal()` dans `script.js`, remplace les `[crochets]` par tes informations réelles
 - Profil d'accueil (avant la spirale) : section `#profile` dans `index.html`. Ajoute `photo.jpg` (ta photo) et `cv.pdf` à côté de `index.html`  ; outils du bandeau : tableau `TOOLS` dans `script.js` (vitesse : `MARQUEE_SPEED`) ; taille du nom : `.pf-name` dans `style.css`. Le logo en haut à gauche ramène au profil.
+- Thème : variables en haut de `style.css` (`--bg`, `--ink`, `--mut`, `--acc` = bleu, `--glow` = lueur du fond) ; clair et sombre selon l'appareil. Boutons : bloc « Boutons : un seul système » en bas de `style.css`.
+- Page Réalisations : section `#realisations` dans `index.html`. Pour ajouter une photo ou une vidéo, copie une balise `<figure class="tile ...">` du groupe « Création de contenu » ; le compteur et les filtres se mettent à jour tout seuls. Styles : bloc « Page Réalisations » en bas de `style.css`.
