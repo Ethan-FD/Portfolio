@@ -22,12 +22,24 @@ const P=[
           <figcaption class="mono">Photo · Le bivouac du 4L Trophy</figcaption>
         </figure>
         <figure class="media-item">
-          <video src="video_1.mp4" controls playsinline preload="metadata"></video>
-          <figcaption class="mono">Vidéo 1 · 4L Explorer</figcaption>
+          <video src="video_1.mp4" poster="poster_1.jpg" controls playsinline preload="metadata"></video>
+          <figcaption class="mono">Présentation du projet · 4L Explorer</figcaption>
         </figure>
         <figure class="media-item">
-          <video src="video_2.mp4" controls playsinline preload="metadata"></video>
-          <figcaption class="mono">Vidéo 2 · 4L Explorer</figcaption>
+          <video src="video_2.mp4" poster="poster_2.jpg" controls playsinline preload="metadata"></video>
+          <figcaption class="mono">Interview Konbini de Jules · 4L Explorer</figcaption>
+        </figure>
+        <figure class="media-item">
+          <img src="image_voiture.jpg" alt="La 4L dans le désert, sous un ciel orageux">
+          <figcaption class="mono">Photo · La 4L dans le désert</figcaption>
+        </figure>
+        <figure class="media-item">
+          <video src="video_lucas.mp4" poster="poster_lucas.jpg" controls playsinline preload="metadata"></video>
+          <figcaption class="mono">Interview Konbini de Lucas · 4L Explorer</figcaption>
+        </figure>
+        <figure class="media-item">
+          <video src="video_for_sure.mp4" poster="poster_for_sure.jpg" controls playsinline preload="metadata"></video>
+          <figcaption class="mono">Trend for sure · 4L Explorer</figcaption>
         </figure>
       </div>
     </div>
@@ -299,10 +311,14 @@ const FLOAT={amp:14,tilt:2.4,speed:.0016,respectReducedMotion:false};
 const calm=FLOAT.respectReducedMotion&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 let pos=0,target=0,drag=false,lastX=0,lastT=0,vel=0,moved=0,idle=0,R=420,STEP=Math.PI/3.1,DY=118,W=290,H=190;
 function wrap(x){x=((x%n)+n)%n;return x>n/2?x-n:x}
-function size(){const w=innerWidth;R=Math.min(w*.5,500);W=Math.min(360,w*.78);H=W*.66;DY=Math.max(96,Math.min(145,innerHeight*.18));
+function size(){const w=innerWidth,hh=innerHeight;R=Math.min(w*.5,500);W=Math.min(360,w*.78,hh*.44/.66);H=W*.66;DY=Math.max(60,Math.min(145,hh*.18));
   helix.style.setProperty('--w',W+'px');helix.style.setProperty('--h',H+'px');cards.forEach(c=>{c.style.setProperty('--w',W+'px');c.style.setProperty('--h',H+'px')})}
 size();addEventListener('resize',size);
+let frames=0;
 function frame(t){
+  frames++;
+  // économie de batterie : rien à calculer si la spirale est cachée (profil, liste, réalisations)
+  if(frames>3&&(stage.style.display==='none'||!prof.classList.contains('gone')||reals.classList.contains('on'))){requestAnimationFrame(frame);return}
   if(!drag){idle++;if(idle>40)target=Math.round(target)}
   pos+=(target-pos)*.09;
   cards.forEach((c,i)=>{
@@ -328,14 +344,19 @@ const curIdx=()=>((Math.round(target)%n)+n)%n;
 const idx0=()=>curIdx()===0;
 const idxLast=()=>curIdx()===n-1;
 
-stage.addEventListener('pointerdown',e=>{drag=true;moved=0;lastX=e.clientX;lastT=performance.now();vel=0;sx=e.clientX;sy=e.clientY});
-addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX;moved+=Math.abs(dx);
-  const d=(dx*.012);target-=d;vel=d/Math.max(1,performance.now()-lastT)*16;lastX=e.clientX;lastT=performance.now();idle=0});
+let lastY=0,startIdx=0,startT=0,touchLike=false;
+stage.addEventListener('pointerdown',e=>{drag=true;moved=0;lastX=e.clientX;lastY=e.clientY;lastT=performance.now();vel=0;sx=e.clientX;sy=e.clientY;startIdx=curIdx();startT=Math.round(target);touchLike=e.pointerType!=='mouse'});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;moved+=Math.abs(dx)+Math.abs(dy);
+  // au doigt : glisser vers la gauche ou vers le haut = projet suivant
+  const d=(dx+(touchLike?dy:0))*(touchLike?.0075:.012); // au doigt : environ 130 px pour passer un projet
+  target-=d;vel=d/Math.max(1,performance.now()-lastT)*16;lastX=e.clientX;lastY=e.clientY;lastT=performance.now();idle=0});
 addEventListener('pointerup',e=>{if(!drag)return;drag=false;
-  const ddx=e.clientX-sx,ddy=e.clientY-sy;
-  if(idx0()&&ddy>90&&Math.abs(ddy)>Math.abs(ddx)*1.6){target=Math.round(target);idle=0;moved=0;SFX.click();showProfile();return}
-  if(idxLast()&&ddy<-90&&Math.abs(ddy)>Math.abs(ddx)*1.6){target=Math.round(target);idle=0;moved=0;SFX.click();showReals();return}
-  target=Math.round(target-vel*10);idle=0;setTimeout(()=>moved=0,0)});
+  const ddx=e.clientX-sx,ddy=e.clientY-sy,vert=Math.abs(ddy)>Math.abs(ddx)*1.6;
+  // le geste doit partir du premier / du dernier projet (sinon un seul geste enchaînerait deux actions)
+  if(startIdx===0&&ddy>90&&vert){target=startT;idle=0;moved=0;SFX.click();showProfile();return}
+  if(startIdx===n-1&&ddy<-90&&vert){target=startT;idle=0;moved=0;SFX.click();showReals();return}
+  target=Math.round(target-vel*(touchLike?3:10));idle=0;setTimeout(()=>moved=0,0)});
+addEventListener('pointercancel',()=>{if(!drag)return;drag=false;target=Math.round(target);idle=0;moved=0});
 
 stage.addEventListener('wheel',e=>{e.preventDefault();
   const now=performance.now(),fresh=now-lastWheel>150;lastWheel=now;
@@ -528,8 +549,8 @@ function buildMarquee(){
 }
 buildMarquee();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(buildMarquee);
-let mqT;addEventListener('resize',()=>{clearTimeout(mqT);mqT=setTimeout(buildMarquee,200)});
-$('statProjects').dataset.count=P.length;
+let mqT,mqW=innerWidth;addEventListener('resize',()=>{if(innerWidth===mqW)return;mqW=innerWidth;clearTimeout(mqT);mqT=setTimeout(buildMarquee,200)});
+$('statProjects').dataset.count=P.length;$('statProjects').textContent=P.length;
 const prof=$('profile');
 function hideProfile(){prof.classList.add('gone')}
 function showProfile(){hideReals();closeMenu(true);closePanel();prof.scrollTop=0;prof.classList.remove('gone');$('vS').classList.remove('on');$('vL').classList.remove('on')}
@@ -542,8 +563,9 @@ prof.addEventListener('touchstart',e=>{pty=e.touches[0].clientY},{passive:true})
 prof.addEventListener('touchend',e=>{if(pty-e.changedTouches[0].clientY>70&&atEnd())view(false)},{passive:true});
 function countUp(){
   document.querySelectorAll('[data-count]').forEach(el=>{
-    const end=+el.dataset.count,t0=performance.now()+700;
-    (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/900));el.textContent=Math.round(end*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)})(performance.now());
+    const end=+el.dataset.count,pre=el.dataset.prefix||'',suf=el.dataset.suffix||'',t0=performance.now()+700;
+    const fmt=v=>pre+v.toLocaleString('fr-FR')+suf;
+    (function step(t){const k=Math.min(1,Math.max(0,(t-t0)/1100));el.textContent=fmt(Math.round(end*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step)})(performance.now());
   });
 }
 
